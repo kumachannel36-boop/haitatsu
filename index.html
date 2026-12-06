@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3gN//jyRr0Qtn4mBClfJzxhkS5xmFPS5sA7yJfrDZi4=' https://cdn.jsdelivr.net blob: 'wasm-unsafe-eval' 'unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://bhznwbncnzlnpbieetah.supabase.co https://cdn.jsdelivr.net https://tessdata.projectnaptha.com blob: data:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-DypjzulYzfFr7UXRz5TNBmENMXxidJpIEgUTB63L+8M=' https://cdn.jsdelivr.net blob: 'wasm-unsafe-eval' 'unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://bhznwbncnzlnpbieetah.supabase.co https://cdn.jsdelivr.net https://tessdata.projectnaptha.com blob: data:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#127686">
@@ -1198,7 +1198,26 @@ function updateSavePill() {
   const [t, c] = S.local ? ["この端末に保存", "ok"] : map[S.save] || map.saved;
   el.textContent = t; el.className = "pill " + c;
 }
-function mutate(fn) { fn(S.data); markDirty(); render(); }
+function mutate(fn) { fn(S.data); syncPlannedFromSessions(S.data); markDirty(); render(); }
+/** スクショで読み込んだ荷物の数を、実績・DCRのその日のサイクルの「配達予定数」に自動で入れる（手で直した数は上書きしない） */
+function syncPlannedFromSessions(d) {
+  if (!d || !d.dcr || !d.dcr.records) return;
+  const auto = (d.dcr.autoPlanned ||= {}), latest = {};
+  const pad = (n) => String(n).padStart(2, "0");
+  for (const s of d.sessions || []) {
+    const first = A.raw(s)[0];
+    if (!first || !(first.packages > 0)) continue;
+    const t = new Date(s.startTime), key = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}|${s.trip === "C2" ? 2 : 1}`;
+    if (latest[key] && T(latest[key].start) > T(s.startTime)) continue;
+    latest[key] = { start: s.startTime, pkg: first.packages };
+  }
+  for (const [key, v] of Object.entries(latest)) {
+    const [date, c] = key.split("|");
+    const r = d.dcr.records[key] || { date, cycle: +c, planned: 0, cu: 0, uta: 0, nsl: 0, bc: 0, other: 0 };
+    if (!(r.planned === 0 || r.planned === "" || r.planned == null || +r.planned === auto[key]) || +r.planned === v.pkg) continue;
+    r.planned = v.pkg; d.dcr.records[key] = r; auto[key] = v.pkg;
+  }
+}
 window.addEventListener("online", () => { if (S.dirty) flush(); });
 window.addEventListener("beforeunload", (e) => { if (S.dirty && !S.local) { flush(); e.preventDefault(); e.returnValue = ""; } });
 document.addEventListener("visibilitychange", async () => {
@@ -2492,7 +2511,7 @@ document.addEventListener("DOMContentLoaded", boot);
 setInterval(() => { if (S.mode === "app" && !S.modal && S.route.tab === "today" && !document.activeElement.matches("input,textarea,select")) render(); }, 60000);
 
 </script>
-<script src="dcr.js?v=202611222256"></script>
-<script src="fuel.js?v=202611222256"></script>
+<script src="dcr.js?v=202612062235"></script>
+<script src="fuel.js?v=202612062235"></script>
 </body>
 </html>
