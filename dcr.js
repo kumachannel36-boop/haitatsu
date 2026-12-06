@@ -322,12 +322,16 @@ const DCRM = (() => {
   function scoreModal(m) {
     const ws = m.id;
     if (!m.draft) m.draft = D().scorecards[ws] ? { ...D().scorecards[ws] } : { weekStart: ws, targetMonth: monthChoices(ws).slice(-1)[0] };
+    // 持ち戻り率が空欄なら、この週（日〜土）の週DCRを自動で入れる
+    const wsD = parseD(ws), wkp = period(daysBetween(wsD, addDays(wsD, 6)));
+    const weekDcr = wkp.workdays && wkp.dcr != null ? wkp.dcr.toFixed(2) : null;
+    if (weekDcr && !String(m.draft.returnRate ?? "").trim()) m.draft.returnRate = weekDcr;
     const dr = m.draft, months = monthChoices(ws), ml = +dr.targetMonth.slice(5) + "月";
     const row = (f, title) => `<label class="scrow"><span><b>${title || f.label}</b> <small class="muted">${f.rule}</small></span><span class="scin"><input data-sc="${f.k}" inputmode="${f.int ? "numeric" : "decimal"}" placeholder="${f.ph}" value="${esc(dr[f.k] ?? "")}" autocomplete="off"><em>${f.unit}</em></span></label>`;
     const g = (k) => SF.find((f) => f.k === k);
     return sheet(`週間スコアカード ${weekLabel(ws)}`, `<div class="score-hero card"><div class="dcr-big"><span id="sctotal"></span><small> 点</small></div><span class="muted small">基本点100点からの加点・減点で計算</span></div>
       <div id="scnotes"></div>
-      ${["mentor", "dnr", "returnRate", "late", "accident", "follow", "morningAbsent"].map((k) => row(g(k))).join("")}
+      ${["mentor", "dnr", "returnRate", "late", "accident", "follow", "morningAbsent"].map((k) => row(g(k)) + (k === "returnRate" && weekDcr ? `<p class="muted small">この週の週DCR：${weekDcr}％（持ち戻り率が空欄の時は自動で入ります）</p>` : "")).join("")}
       <h3>対象月の数字（${ml}）</h3>
       ${months.length > 1 ? `<p class="muted small">この週は月をまたいでいます。稼働日数と希望休数の対象月を選んでください。</p><div class="seg">${months.map((mm) => `<button type="button" class="${dr.targetMonth === mm ? "on" : ""}" data-act="dcrScMonth" data-v="${mm}">${+mm.slice(0, 4)}年${+mm.slice(5)}月</button>`).join("")}</div>` : ""}
       ${row(g("workDays"), `稼働日数（${ml}）`)}${row(g("requestedOff"), `希望休数（${ml}）`)}
