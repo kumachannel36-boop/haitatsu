@@ -1,0 +1,1 @@
+(()=>{document.getElementById("printCategory").onclick=()=>window.print()})();
