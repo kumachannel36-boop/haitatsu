@@ -170,9 +170,9 @@ input.bad{border-color:var(--r);background:color-mix(in srgb,var(--r) 8%,var(--b
 @media (min-width:900px){.tabbar{left:50%;right:auto;width:860px;transform:translateX(-50%);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<style>.unified-menu{padding:12px 16px;background:var(--panel);color:var(--fg)}.unified-menu>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:8px}.unified-menu a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px;border:1px solid currentColor;border-radius:10px;text-align:center;text-decoration:none;color:var(--accent);font-size:13px;font-weight:700}</style></head>
+<style>.integrated-tools{margin:12px 0 18px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px}.integrated-tools summary{font-weight:750;cursor:pointer;padding:8px 0}.integrated-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-top:8px}.integrated-grid a{display:flex;gap:8px;align-items:center;padding:12px 9px;min-height:48px;border-radius:10px;text-decoration:none;color:var(--fg);border:1px solid var(--line);border-left:5px solid var(--tool-color);font-weight:700;font-size:13px}.integrated-grid a span{font-size:20px}.tabbar button.on{font-weight:800}</style></head>
 <body>
-<nav class="unified-menu" aria-label="業務メニュー"><strong>配達データ管理｜業務メニュー</strong><div><a href="./premium.html#delivery">配達・進捗</a><a href="./premium.html#quality">品質・チーム</a><a href="./premium.html#area">地図・建物</a><a href="./premium.html#ocr">画像認識</a><a href="./premium.html#finance">売上・経費</a><a href="./premium.html#vehicle">車両・燃費</a><a href="./premium.html#shift">シフト管理</a><a href="./premium.html#assistant">業務支援・報告</a><a href="./premium.html#settings">履歴・設定</a><a href="./sales.html">サービス案内</a></div></nav>
+
 <div id="app"><div class="center"><div class="spinner"></div><p>読み込み中…</p></div></div>
 <noscript><p style="padding:20px">このページを使うには JavaScript を有効にしてください。</p></noscript>
 <script>
@@ -2514,5 +2514,5 @@ setInterval(() => { if (S.mode === "app" && !S.modal && S.route.tab === "today" 
 </script>
 <script src="dcr.js?v=202612062237"></script>
 <script src="fuel.js?v=202612062237"></script>
-</body>
+<script src="integrated-menu.js?v=1"></script></body>
 </html>
