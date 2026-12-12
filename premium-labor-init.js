@@ -1,0 +1,1 @@
+const PremiumLaborStore=(()=>{function session(){try{return JSON.parse(localStorage.getItem("hp_auth")||"null")}catch{return null}}const s=session();if(!s?.user?.id)return null;return PremiumAccountStore.open(localStorage,s.user.id,session)})();
